@@ -195,3 +195,10 @@ def test_api_fora_do_ar_vira_needs_human(monkeypatch, llm):
     resp = agent.responder(pergunta("Meu pedido ORD-2026-10005 já chegou?"))
     assert resp.needs_human is True
     assert llm[1] == []
+
+
+def test_pergunta_de_pedido_sem_numero_pede_o_numero(llm):
+    resp = agent.responder(pergunta("Meu pedido já chegou?"))
+    assert resp.answer == agent.PEDIR_NUMERO
+    assert resp.intent == "pedido"
+    assert llm[1] == []

@@ -60,6 +60,10 @@ API_FORA = (
     "situação e te responde por aqui."
 )
 
+# "Meu pedido já chegou?" sem número: o roteador não manda para "pedido", então o código pede o número.
+_FALA_DE_PEDIDO = re.compile(r"\b(meu|minha) (pedido|compra|encomenda)\b", re.IGNORECASE)
+_SITUACAO = re.compile(r"cheg|envi|status|rastre|onde est|saiu|despach", re.IGNORECASE)
+
 # Resposta que promete atendente precisa vir com needs_human = true (regra 12 do prompt).
 _PROMETE_HUMANO = re.compile(
     r"\b(vou|vamos) (confirmar|encaminhar|passar)\b|\b(atendente|equipe) (vai|irá) "
@@ -149,6 +153,9 @@ def responder(req: ChatRequest) -> ChatResponse:
     intent = router.rotear(req.message)
     if intent == "recusa":
         return ChatResponse(answer=RECUSA, needs_human=True, intent="recusa")
+
+    if intent in {"politica", "outros"} and _FALA_DE_PEDIDO.search(req.message) and _SITUACAO.search(req.message):
+        return ChatResponse(answer=PEDIR_NUMERO, intent="pedido")
 
     # Etapa 2 · BUSCAR (política). "outros" também passa pela base: o limiar decide.
     trechos: list[dict] = []
