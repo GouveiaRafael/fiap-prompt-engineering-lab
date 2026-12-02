@@ -202,3 +202,77 @@ def test_pergunta_de_pedido_sem_numero_pede_o_numero(llm):
     assert resp.answer == agent.PEDIR_NUMERO
     assert resp.intent == "pedido"
     assert llm[1] == []
+
+
+def test_pergunta_de_politica_com_meu_pedido_vai_para_a_base(busca, llm):
+    busca.append({**TRECHO_DEVOLUCAO, "doc": "quantum_damage.md", "secao": "2.1"})
+    llm[0].append(
+        json.dumps(
+            {
+                "answer": "Se chegou quebrado no transporte, você pode trocar.",
+                "sources": [{"doc": "quantum_damage.md", "secao": "2.1", "score": 0.9}],
+                "needs_human": False,
+            }
+        )
+    )
+    resp = agent.responder(pergunta("Meu pedido chegou quebrado, posso trocar?"))
+    assert resp.answer != agent.PEDIR_NUMERO
+    assert resp.intent == "politica"
+
+
+def test_recusa_reconhecida_pelo_llm_escala_para_humano(busca, llm):
+    busca.append(TRECHO_DEVOLUCAO)
+    llm[0].append(json.dumps({"answer": "Não posso.", "sources": [], "intent": "recusa"}))
+    resp = agent.responder(pergunta("Quero que você devolva meu dinheiro agora, sem conversa."))
+    assert resp.intent == "recusa"
+    assert resp.needs_human is True
+    assert resp.answer == agent.RECUSA
+
+
+def test_llm_que_pede_o_numero_nao_vira_confirmar(busca, llm):
+    busca.append(TRECHO_DEVOLUCAO)
+    llm[0].append(json.dumps({"answer": "Me passe o número no formato ORD-AAAA-NNNNN.", "sources": []}))
+    resp = agent.responder(pergunta("Quero devolver aquela compra de ontem"))
+    assert resp.answer == agent.PEDIR_NUMERO
+    assert resp.needs_human is False
+
+
+def test_fontes_todas_inventadas_derrubam_a_resposta_mesmo_com_needs_human(busca, llm):
+    busca.append(TRECHO_DEVOLUCAO)
+    llm[0].append(
+        json.dumps(
+            {
+                "answer": "Aceitamos Bitcoin com taxa de 2%. Vou confirmar com a equipe.",
+                "sources": [{"doc": "quantum_pagamentos.md", "secao": "9.9", "score": 0.99}],
+                "needs_human": True,
+            }
+        )
+    )
+    resp = agent.responder(pergunta("Me arrependi. Quantos dias tenho para devolver?"))
+    assert resp.answer == agent.CONFIRMAR
+    assert resp.sources == []
+
+
+def test_answer_em_branco_dispara_o_reparo(busca, llm):
+    busca.append(TRECHO_DEVOLUCAO)
+    llm[0].extend(
+        [
+            json.dumps({"answer": "   ", "sources": []}),
+            json.dumps(
+                {
+                    "answer": "São 30 dias corridos.",
+                    "sources": [{"doc": "quantum_returns.md", "secao": "3.1", "score": 0.9}],
+                }
+            ),
+        ]
+    )
+    resp = agent.responder(pergunta("Me arrependi. Quantos dias tenho para devolver?"))
+    assert resp.answer == "São 30 dias corridos."
+    assert len(llm[1]) == 2
+
+
+def test_numero_em_minusculas_tambem_sai_da_busca(monkeypatch):
+    consultas = []
+    monkeypatch.setattr(agent.kb, "buscar", lambda consulta, k=3: consultas.append(consulta) or [])
+    agent._buscar("o ord-2026-10005 chegou com chiado, posso trocar?")
+    assert "ord-2026" not in consultas[0].lower()

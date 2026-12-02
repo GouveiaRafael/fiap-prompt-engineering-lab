@@ -38,7 +38,7 @@ def _gerar_mock(prompt: str) -> str:
     return json.dumps(resposta, ensure_ascii=False)
 
 
-_CERCA = re.compile(r"^```(?:json)?\s*|\s*```$")
+_CERCA = re.compile(r"^```(?:json)?\s*|\s*```$", re.IGNORECASE)
 
 # Modelos de raciocínio (como o fiap-fast) levam ~30 s por resposta com o esforço padrão.
 _ESFORCO = "low"

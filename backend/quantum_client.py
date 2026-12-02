@@ -89,9 +89,10 @@ def _get(caminho: str, **params) -> httpx.Response:
 
 def _detalhe(resp: httpx.Response) -> str:
     try:
-        return str(resp.json().get("detail", ""))
+        corpo = resp.json()
     except ValueError:
-        return ""
+        return resp.text
+    return str(corpo.get("detail", "")) if isinstance(corpo, dict) else str(corpo)
 
 
 def _consultar_pedido_real(numero: str) -> dict:

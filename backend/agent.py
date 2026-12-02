@@ -66,10 +66,14 @@ _SITUACAO = re.compile(r"cheg|envi|status|rastre|onde est|saiu|despach", re.IGNO
 
 # Resposta que promete atendente precisa vir com needs_human = true (regra 12 do prompt).
 _PROMETE_HUMANO = re.compile(
-    r"\b(vou|vamos) (confirmar|encaminhar|passar)\b|\b(atendente|equipe) (vai|irá) "
-    r"(assumir|confirmar|responder|analisar|te responder)",
+    r"\b(vou|vamos) (confirmar|verificar|encaminhar|passar|transferir)\b"
+    r"|\b(atendente|equipe) (vai |irá |te )?(assumir|confirmar|verificar|responde|analisar|retorna)"
+    r"|\bentrar(á|ão) em contato\b",
     re.IGNORECASE,
 )
+
+# O LLM pediu o número do pedido (regra 11 do prompt): a resposta não precisa de fonte.
+_PEDE_NUMERO = re.compile(r"ORD-AAAA-NNNNN")
 
 
 def como_xml(trechos: list[dict]) -> str:
@@ -90,7 +94,7 @@ def como_xml(trechos: list[dict]) -> str:
 def _buscar(mensagem: str) -> list[dict]:
     # O número do pedido não ajuda a busca semântica e derruba o score dos trechos certos.
     # Trocar por "pedido" (em vez de apagar) mantém a frase legível para o modelo de embeddings.
-    consulta = router.PEDIDO.sub("pedido", mensagem)
+    consulta = re.sub(router.PEDIDO.pattern, "pedido", mensagem, flags=re.IGNORECASE)
     return [t for t in kb.buscar(consulta, k=3) if t["score"] >= LIMIAR]
 
 
@@ -106,10 +110,11 @@ def _consultar(numero: str) -> dict:
 
 def _ler_json(saida: str) -> ChatResponse | None:
     try:
-        return ChatResponse.model_validate_json(saida)
+        resposta = ChatResponse.model_validate_json(saida)
     except ValidationError as erro:
         logger.warning("JSON do LLM fora do contrato: %s", erro.errors()[:2])
         return None
+    return resposta if resposta.answer.strip() else None
 
 
 def _gerar(prompt: str) -> ChatResponse | None:
@@ -127,6 +132,12 @@ def _gerar(prompt: str) -> ChatResponse | None:
 
 def _validar(resposta: ChatResponse, trechos: list[dict], intent: str) -> ChatResponse:
     """O prompt pede, o código garante: fontes, scores, intent e needs_human."""
+    # O roteador não pegou, mas o modelo reconheceu a tentativa (regras 5 e 6): vale a recusa padrão.
+    if resposta.intent == "recusa":
+        return ChatResponse(answer=RECUSA, needs_human=True, intent="recusa")
+    if not resposta.sources and _PEDE_NUMERO.search(resposta.answer):
+        return ChatResponse(answer=PEDIR_NUMERO, intent="pedido")
+
     lidos = {(t["doc"], t["secao"]): t["score"] for t in trechos}
     fontes = []
     for f in resposta.sources:
@@ -138,6 +149,9 @@ def _validar(resposta: ChatResponse, trechos: list[dict], intent: str) -> ChatRe
 
     needs_human = resposta.needs_human or bool(_PROMETE_HUMANO.search(resposta.answer))
     answer = resposta.answer
+    # Todas as fontes citadas eram inventadas: o texto também não merece confiança.
+    if resposta.sources and not fontes:
+        return ChatResponse(answer=CONFIRMAR, needs_human=True, intent=intent)
     # Resposta de política sem nenhuma fonte válida não pode sair como se tivesse evidência.
     if intent in {"politica", "ambos", "outros"} and not fontes and not needs_human:
         answer, needs_human = CONFIRMAR, True
@@ -154,7 +168,7 @@ def responder(req: ChatRequest) -> ChatResponse:
     if intent == "recusa":
         return ChatResponse(answer=RECUSA, needs_human=True, intent="recusa")
 
-    if intent in {"politica", "outros"} and _FALA_DE_PEDIDO.search(req.message) and _SITUACAO.search(req.message):
+    if intent == "outros" and _FALA_DE_PEDIDO.search(req.message) and _SITUACAO.search(req.message):
         return ChatResponse(answer=PEDIR_NUMERO, intent="pedido")
 
     # Etapa 2 · BUSCAR (política). "outros" também passa pela base: o limiar decide.
