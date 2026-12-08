@@ -11,7 +11,7 @@
 | Docente | Prof. Ivan Lins Nascimento da Costa |
 | Grupo | grupo-01 |
 | Branch | [`grupo-01`](https://github.com/GouveiaRafael/fiap-prompt-engineering-lab/tree/grupo-01) em `GouveiaRafael/fiap-prompt-engineering-lab` |
-| Pull request | PR_PENDENTE |
+| Pull request | [#10](https://github.com/ivanlinscosta/fiap-prompt-engineering-lab/pull/10) |
 
 | Discente | RM |
 |---|---|
