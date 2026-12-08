@@ -845,7 +845,7 @@ Grupo 01 (`QUANTUM_LAB_GROUP=grupo-01`, branch `grupo-01`).
 - [x] `prompts/agente_v1.md` versionado
 - [x] `results/teste_v1.jsonl`
 - [x] Três limitações do agente, cada uma com a camada que falhou
-- [x] Prints do chat com as fontes visíveis (PDF enviado no portal, com as 7 perguntas e o painel Inspecionar)
+- [x] Prints do chat com as fontes visíveis (PDF com as 7 perguntas e o painel Inspecionar, enviado ao professor por e-mail porque o portal já não aceitava envio)
 
 ### O que mudamos no esqueleto
 
