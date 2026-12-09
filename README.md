@@ -5,13 +5,13 @@
 | Instituição | FIAP |
 | Curso | MBA em AI Engineering & Multi-Agents, turma 5AIER |
 | Disciplina | Knowledge Management and Prompt Engineering |
-| Atividade | Aula 2 - Embeddings e Agente de Conhecimento (portal FIAP, entrega 63930) |
-| Aula | 01/12/2026 (aula 02) |
-| Entrega | até 07/12/2026, 23h59 |
+| Atividade | Aula 3 - Embedings, Chuncking e Calibração (portal FIAP, entrega 64000) |
+| Aula | 08/12/2026 (aula 03) |
+| Entrega | até 14/12/2026, 23h59 |
 | Docente | Prof. Ivan Lins Nascimento da Costa |
 | Grupo | grupo-01 |
-| Branch | [`grupo-01`](https://github.com/GouveiaRafael/fiap-prompt-engineering-lab/tree/grupo-01) em `GouveiaRafael/fiap-prompt-engineering-lab` |
-| Pull request | [#10](https://github.com/ivanlinscosta/fiap-prompt-engineering-lab/pull/10) |
+| Branch | [`grupo-01-aula03`](https://github.com/GouveiaRafael/fiap-prompt-engineering-lab/tree/grupo-01-aula03) em `GouveiaRafael/fiap-prompt-engineering-lab`, tag `v2` |
+| Pull request | da branch `grupo-01-aula03` para a `aula03` em [`ivanlinscosta/fiap-prompt-engineering-lab`](https://github.com/ivanlinscosta/fiap-prompt-engineering-lab/pulls) |
 
 | Discente | RM |
 |---|---|
@@ -20,9 +20,11 @@
 | Maxwel Freitas Campello | 378325 |
 | Patrícia Juliane Costa Meireles | 377665 |
 
-O que o grupo fez está na [seção 15](#15-integrantes-do-grupo) e na
-[seção 16](#16-entrega-do-agente-v1). O resto deste README é o guia do lab escrito pelo professor,
-mantido como veio.
+O que o grupo fez na Aula 03 está na [seção 22](#22-entrega-do-agente-v2). A entrega da Aula 02
+(branch [`grupo-01`](https://github.com/GouveiaRafael/fiap-prompt-engineering-lab/tree/grupo-01),
+[PR #10](https://github.com/ivanlinscosta/fiap-prompt-engineering-lab/pull/10)) está nas
+[seções 15](#15-integrantes-do-grupo) e [16](#16-entrega-do-agente-v1). O resto deste README é o
+guia do lab escrito pelo professor, mantido como veio.
 
 ---
 
@@ -840,7 +842,7 @@ Para usar o logo oficial no cabeçalho, coloque o arquivo em `frontend/public/fi
 
 ## 15. Integrantes do grupo
 
-Grupo 01 (`QUANTUM_LAB_GROUP=grupo-01`, branch `grupo-01`).
+Grupo 01 (`QUANTUM_LAB_GROUP=grupo-01`; branch `grupo-01` na Aula 02 e `grupo-01-aula03` na Aula 03).
 
 | Nome | RM |
 |---|---|
@@ -1543,33 +1545,165 @@ até o grupo escrever o prompt. A ligação no `agent.py` é do arquivo do grupo
 
 **Prazo: até segunda-feira, 14 de dezembro, às 23h59.**
 
-- [ ] Backend com `KB_BACKEND=qdrant` e os metadados no payload (cole a saída de `python kb_qdrant.py info`)
-- [ ] Filtro de vigência testado (cole a busca da armadilha de versão com e sem `--sem-filtro`)
-- [ ] `KB_TOP_K` e `KB_LIMIAR` justificados com a saída do `calibrar.py`
-- [ ] `results/comparacao_chunking.md`, com a estratégia escolhida e o motivo **em números** (acerto, tokens, desatualizados)
-- [ ] `results/teste_v2.jsonl` e `results/avaliacao_respostas.md`
-- [ ] `prompts/agente_v2.md`
-- [ ] Três limitações, cada uma com a camada que falhou: chunking, índice, prompt ou integração
-- [ ] Print da página Agente v2 com o progresso do grupo e o painel Comparação
+- [x] Backend com `KB_BACKEND=qdrant` e os metadados no payload (saída de `python kb_qdrant.py info` abaixo)
+- [x] Filtro de vigência testado (busca da armadilha de versão com e sem `--sem-filtro` abaixo)
+- [x] `KB_TOP_K` e `KB_LIMIAR` justificados com a saída do `calibrar.py`
+- [x] `results/comparacao_chunking.md`, com a estratégia escolhida e o motivo em números
+- [x] `results/teste_v2.jsonl` e `results/avaliacao_respostas.md`
+- [x] `prompts/agente_v2.md`
+- [x] Três limitações, cada uma com a camada que falhou
+- [x] Print da página Agente v2 com o progresso do grupo e o painel Comparação (no PDF enviado pelo portal)
+
+Também deixamos `results/lab1_calibracao.md` e `results/lab2_chunking.md`, os nomes que aparecem no
+slide 64, com o resumo da calibração e da comparação.
+
+### O que fizemos
+
+- **Lab 1 · Parte 1:** `criar_colecao()` (384 dimensões, cosseno, índices de payload em `status`,
+  `doc` e `categoria`) e `indexar()` (prefixo `passage: `, payload completo, ID `uuid5` da chave
+  `doc|versao|secao|estrategia|posicao` e um único upsert). Indexar duas vezes mantém a contagem.
+- **Lab 1 · Parte 2:** `buscar()` com o filtro `status = vigente` dentro do `query_points`.
+- **Lab 1 · Parte 3:** `prompts/agente_v2.md` é a v1 mais a regra 9 (usar só trechos com
+  `status="vigente"`; havendo versões conflitantes, seguir a mais recente e avisar o cliente). As
+  regras seguintes foram renumeradas. No `agent.py`, a busca e o prompt passam pelo `kb_backend`, e
+  o `como_xml` manda `versao` e `status`. Mantivemos a troca do número do pedido por "pedido" antes
+  da busca, que já existia no v1, e ajustamos os testes do agente para o `kb_backend`.
+- **Lab 1 · Parte 4:** q14 e q15, as perguntas do grupo em `perguntas_teste_v2.json` (abaixo), e a
+  calibração de `KB_TOP_K` e `KB_LIMIAR`.
+- **Lab 2 · Parte 2:** `structural()`, a varredura de tamanhos e as estratégias indexadas em coleções
+  separadas. O `parent_child()` (desafio opcional) ficou de fora.
+- **Lab 2 · Parte 3:** `medir()` no `comparar.py`.
+- **Lab 2 · Parte 4:** `quantum_kb` reindexada com o structural, calibração refeita, teste fim a
+  fim com o LLM real (`fiap-fast` pelo gateway) e avaliação das respostas.
+
+### As perguntas do grupo (q14 e q15)
+
+| | Pergunta | O que testa |
+|---|---|---|
+| q14 | "Contratei o Quantum Care no meu notebook há 10 dias, me arrependi e quero cancelar. Recebo o dinheiro todo de volta?" | **Prazos parecidos e exceção no meio de seção longa.** A resposta (reembolso integral só até 7 dias; depois, proporcional) está no meio das 318 palavras da `quantum_care.md` · 3.1. "Me arrependi" puxa a política de devolução de produto (30 dias), que é outra regra. Gabarito: `proporcional`. |
+| q15 | "Devolvi um produto por arrependimento. Em quantos dias úteis a equipe de qualidade me manda o resultado da conferência com as fotos?" | **Sem resposta na base vigente.** O prazo de 5 dias úteis com fotos só existe na v2.0 substituída. Sem o filtro, esse trecho vem em 1º lugar (0,900); com o filtro, os trechos vigentes ainda passam do limiar, então quem segura é o prompt. Fato proibido: `5 dias úteis`; `needs_human` esperado. |
+
+A q14 mostrou a diferença entre os cortes: a evidência ficava em 2º lugar no corte por seção,
+saía do top-10 no `fixed` de 60 palavras e foi para o 1º lugar no structural.
 
 ### Resultados do v2
 
-- Estratégia de chunking escolhida e por quê:
-- `KB_TOP_K` escolhido e por quê:
-- `KB_LIMIAR` escolhido e por quê:
-- v1 × v2 (cole as duas linhas do `comparar.py`):
-- Respostas certas e o que a tabela busca × resposta mostrou:
+- **Estratégia de chunking: `structural` (até 120 palavras, com o caminho de títulos em cada chunk).**
+  Com o filtro, foi a única com Hit@3 1,00 e MRR 1,000: a evidência veio em 1º lugar nas 21
+  perguntas com resposta. Gastou 317 tokens por pergunta, menos que o corte por seção (356), e
+  nenhum trecho desatualizado. O `fixed` melhora de 30 para 120 palavras (Hit@3 0,67 → 0,91) e para
+  aí, enquanto os tokens quase dobram de 120 para 240 palavras (462 → 823).
+- **`KB_TOP_K=3`.** Com o structural, Hit@1 = Hit@3 = Hit@5 = 21/21: um k maior só acrescentaria
+  tokens. Não baixamos para 1 porque a regra 11 do prompt (pergunta ambígua, por exemplo produto
+  quebrado no transporte ou com defeito) precisa de dois trechos de seções diferentes.
+- **`KB_LIMIAR=0,850`.** É o sugerido pelo `calibrar.py` depois de trocar o corte. O acerto mais
+  fraco ficou em 0,854 (g02 e g06) e a criptomoeda (q08) em 0,847, que passa a ser segurada pelo
+  limiar. Subir para 0,87 cortaria 5 perguntas com resposta sem segurar mais nenhuma sem resposta.
+  No Lab 1, ainda com o corte por seção, a calibração tinha dado 0,854 (Hit@1 16/21); ela está
+  guardada em `results/calibracao_lab1_secao.json` e `.txt`.
+- **v1 × v2** (`comparar.py`):
 
-Saída do `calibrar.py`:
+  ```text
+  v1 do grupo                   55 pal/chunk  Hit@3 1.00  MRR 0.833  tokens  342  desatualizados 7
+  structural · filtro           63 pal/chunk  Hit@3 1.00  MRR 1.000  tokens  317  desatualizados 0
+  ```
 
+- **Respostas** (`avaliar_respostas.py`, LLM real): **14 de 15 certas**. 11 respondidas com o fato
+  certo e 3 sem resposta seguradas (q08, q10 e a nossa q15). Nenhuma pergunta teve busca certa e
+  resposta errada. A que falhou foi a q09 (Japão), que não tem resposta na base: o trecho de países
+  marcou acima do limiar e o modelo respondeu "30 dias" como regra geral (limitação 1).
+- **Checkpoint do slide 32:** "Posso devolver com o lacre aberto?" cita só `quantum_returns.md`
+  v3.2 · 3.3; sem o filtro, dois dos três primeiros eram da v2.0.
+
+Saída do `python kb_qdrant.py info`:
+
+```text
+Coleção quantum_kb: 50 pontos
+
+  quantum_care.md        v1.0   vigente      structural      5 pontos
+  quantum_damage.md      v1.4   vigente      structural      7 pontos
+  quantum_faq.md         v4.0   vigente      structural      7 pontos
+  quantum_returns.md     v2.0   substituido  structural      3 pontos
+  quantum_returns.md     v3.2   vigente      structural      9 pontos
+  quantum_security.md    v1.1   vigente      structural      6 pontos
+  quantum_shipping.md    v2.0   vigente      structural      7 pontos
+  quantum_warranty.md    v2.1   vigente      structural      6 pontos
 ```
-(cole aqui)
+
+Busca da armadilha de versão, sem e com o filtro (`python kb_qdrant.py buscar "..." --sem-filtro`):
+
+```text
+Coleção quantum_kb · sem filtro · limiar 0.85
+1. ok 0.926  quantum_returns.md v2.0 · 3.1  (structural)  [SUBSTITUÍDO]
+2. ok 0.919  quantum_returns.md v3.2 · 3.1  (structural)
+3. ok 0.896  quantum_returns.md v3.2 · 6.1  (structural)
+
+Coleção quantum_kb · status = vigente · limiar 0.85
+1. ok 0.919  quantum_returns.md v3.2 · 3.1  (structural)
+2. ok 0.896  quantum_returns.md v3.2 · 6.1  (structural)
+3. ok 0.894  quantum_returns.md v3.2 · 3.2  (structural)
 ```
+
+Saída do `python calibrar.py` (structural, filtro ligado):
+
+```text
+Score do melhor trecho (top-1) por grupo:   # com resposta   o sem resposta
+  0.84 |            | o         
+  0.85 | ##         |           
+  0.86 | ###        |           
+  0.87 | #          |           
+  0.88 | ##         | oo        
+  0.89 | #####      | o         
+  0.90 | ##         |           
+  0.91 | ##         |           
+  0.92 | ##         |           
+  0.93 | #          |           
+  0.94 | #          |           
+
+Hit@k (evidência no top-k, 21 perguntas com resposta):
+  Hit@1: 21/21 = 1.00
+  Hit@3: 21/21 = 1.00
+  Hit@5: 21/21 = 1.00
+
+Faixas: com resposta 0.854 a 0.940 · sem resposta 0.847 a 0.893
+
+Limiar sugerido: 0.850
+  0 de 21 perguntas com resposta ficam abaixo (viram needs_human sem precisar)
+  3 de 4 perguntas sem resposta ficam acima (vão ao LLM com trecho irrelevante)
+Seu limiar atual (0.85, o da Aula 02 se o .env não mudou): 0 com resposta abaixo, 3 sem resposta acima
+
+Outros cortes:   limiar   com resposta abaixo   sem resposta acima
+                 0.83      0                     4
+                 0.85      0                     3
+                 0.87      5                     3
+                 0.88      6                     3
+
+Top-k: o Hit@k para de subir em k=1. Um k maior só acrescenta tokens ao prompt; um k menor que 3 arrisca perder a evidência em perguntas que dependem de duas seções.
+
+O limiar sozinho não separa os grupos: a regra 6 do prompt (sem evidência: needs_human) é que segura o resto.
+```
+
+### Como reindexar
+
+Com o uvicorn parado (o Qdrant local trava a pasta `qdrant_data/` para um processo só), em `backend/`:
+
+```bash
+pip install -r requirements-lab3.txt              # usamos uv pip install
+python indexar.py --estrategia structural --colecao quantum_kb --recriar
+python kb_qdrant.py info                          # 50 pontos, 3 da v2.0 substituída
+python indexar.py --estrategia structural --colecao quantum_kb   # de novo: a contagem não muda
+python calibrar.py                                # KB_LIMIAR e KB_TOP_K no .env
+python indexar.py --varredura && python comparar.py   # só para refazer a comparação
+```
+
+No `.env`: `KB_BACKEND=qdrant`, `KB_TOP_K=3`, `KB_LIMIAR=0.850`. Para remover um documento ou uma
+versão: `python kb_qdrant.py remover quantum_returns.md --versao 2.0`. As portas e o uso de `uv` e
+`pnpm` seguem o que está em "Como rodamos", na seção 16.
 
 ### Limitações do v2
 
 | # | Limitação observada | Camada que falhou (chunking, índice, prompt ou integração) |
 |---|---|---|
-| 1 |  |  |
-| 2 |  |  |
-| 3 |  |  |
+| 1 | A q09 ("Qual o prazo de arrependimento para compras entregues no Japão?") não tem resposta na base, mas o trecho de países (`quantum_returns.md` · 6.1) marcou 0,893, acima do limiar, e o modelo respondeu "30 dias corridos, pois a política geral prevê 30 dias e países não listados seguem os demais itens". Nenhum trecho diz isso. Com o e5, as perguntas com e sem resposta caem na mesma faixa (0,847 a 0,940) e 3 das 4 sem resposta passam de qualquer limiar que não corte acertos; a regra 10 segurou a q10 e a q15, mas não segura uma dedução a partir de um trecho parecido. | prompt |
+| 2 | O structural junta frases até 120 palavras sem olhar o assunto de cada uma. A seção 3.1 do Quantum Care (318 palavras) virou 3 chunks, e o que responde a q14 também traz o uso comercial e a exceção do seller Certificado. A busca acertou, mas o modelo acrescentou à resposta da q14 a regra do seller, que o cliente não perguntou. | chunking |
+| 3 | O Qdrant local embutido deixa só um processo abrir a pasta `qdrant_data/`. Com o uvicorn no ar, `indexar.py`, `calibrar.py` e `comparar.py` falham com "already accessed", e foi preciso parar o servidor (ou usar os botões da página) a cada indexação ou medição. Em produção seria um servidor Qdrant (`QDRANT_URL`), que também faria os índices de payload valerem de fato. | integração |
