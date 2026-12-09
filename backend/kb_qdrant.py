@@ -142,15 +142,27 @@ def buscar(
     from qdrant_client import models
 
     k = k or config.KB_TOP_K
-    # TODO [Aula 03 · Lab 1 · Parte 2] Busque no Qdrant:
-    #   1. q = modelo().encode(...) da pergunta com o prefixo "query: " e normalize_embeddings=True;
-    #   2. filtro: se filtro_vigente, models.Filter(must=[models.FieldCondition(key="status",
-    #      match=models.MatchValue(value="vigente"))]); se não, None;
-    #   3. resposta = cliente().query_points(collection_name=colecao, query=q.tolist(),
-    #      query_filter=filtro, limit=k, with_payload=True). O filtro vai DENTRO da busca;
-    #   4. _conferir_modelo(resposta.points, colecao) e devolva [{**p.payload, "score": float(p.score)} ...].
-    # Teste: python kb_qdrant.py buscar "<pergunta da armadilha de versão>" com e sem --sem-filtro.
-    raise NotImplementedError("Aula 03 · Lab 1 · Parte 2: busque com o filtro de vigência em kb_qdrant.buscar()")
+    # 1. A pergunta vira vetor com o prefixo "query: " (os trechos usam "passage: ").
+    q = modelo().encode(f"query: {pergunta}", normalize_embeddings=True)
+
+    # 2. O filtro: só pontos com status = "vigente". Sem o filtro, None.
+    filtro = None
+    if filtro_vigente:
+        condicao = models.FieldCondition(key="status", match=models.MatchValue(value="vigente"))
+        filtro = models.Filter(must=[condicao])
+
+    # 3. A busca, com o filtro DENTRO do query_points: vêm k trechos, todos vigentes.
+    resposta = cliente().query_points(
+        collection_name=colecao,
+        query=q.tolist(),
+        query_filter=filtro,
+        limit=k,
+        with_payload=True,
+    )
+
+    # 4. Confere o modelo da coleção e devolve o payload de cada ponto com o score.
+    _conferir_modelo(resposta.points, colecao)
+    return [{**p.payload, "score": float(p.score)} for p in resposta.points]
 
 
 def _conferir_modelo(pontos: list, colecao: str) -> None:
