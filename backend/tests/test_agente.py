@@ -24,9 +24,9 @@ def pergunta(texto: str) -> ChatRequest:
 
 @pytest.fixture
 def busca(monkeypatch):
-    """Troca kb.buscar por uma lista fixa; o teste escolhe o que a busca devolve."""
+    """Troca kb_backend.buscar por uma lista fixa; o teste escolhe o que a busca devolve."""
     resultado = []
-    monkeypatch.setattr(agent.kb, "buscar", lambda consulta, k=3: list(resultado))
+    monkeypatch.setattr(agent.kb_backend, "buscar", lambda consulta: list(resultado))
     return resultado
 
 
@@ -60,7 +60,7 @@ def test_roteador_nas_seis_perguntas(mensagem, esperado):
 
 def test_como_xml_formata_score_com_duas_casas():
     xml = agent.como_xml([TRECHO_DEVOLUCAO])
-    assert xml.startswith('<doc id="quantum_returns.md" secao="3.1" score="0.91">')
+    assert xml.startswith('<doc id="quantum_returns.md" secao="3.1" score="0.91" versao=')
     assert agent.como_xml([]) == ""
 
 
@@ -153,7 +153,7 @@ def test_resposta_que_promete_atendente_marca_needs_human(busca, llm):
 def test_pedido_vai_para_o_prompt_e_numero_sai_da_busca(monkeypatch, llm):
     consultas = []
     trecho = {**TRECHO_DEVOLUCAO, "doc": "quantum_warranty.md", "secao": "2.1"}
-    monkeypatch.setattr(agent.kb, "buscar", lambda consulta, k=3: consultas.append(consulta) or [trecho])
+    monkeypatch.setattr(agent.kb_backend, "buscar", lambda consulta: consultas.append(consulta) or [trecho])
     llm[0].append(
         json.dumps(
             {
@@ -273,6 +273,6 @@ def test_answer_em_branco_dispara_o_reparo(busca, llm):
 
 def test_numero_em_minusculas_tambem_sai_da_busca(monkeypatch):
     consultas = []
-    monkeypatch.setattr(agent.kb, "buscar", lambda consulta, k=3: consultas.append(consulta) or [])
+    monkeypatch.setattr(agent.kb_backend, "buscar", lambda consulta: consultas.append(consulta) or [])
     agent._buscar("o ord-2026-10005 chegou com chiado, posso trocar?")
     assert "ord-2026" not in consultas[0].lower()
