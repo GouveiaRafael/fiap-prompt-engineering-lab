@@ -9,7 +9,7 @@ const M = { esq: 20, dir: 20 };
 const Y = { com: 52, sem: 92 };
 
 export function PainelLimiarV3() {
-  const [pedido, setPedido] = useState(false);
+  const [pedido, setPedido] = useState(true); // calcula ao abrir a aba (alguns segundos)
   const carga = useCarga(() => labV3.calibracao(), [], pedido);
   const [limiar, setLimiar] = useState<number | null>(null);
   const dica = useDica();

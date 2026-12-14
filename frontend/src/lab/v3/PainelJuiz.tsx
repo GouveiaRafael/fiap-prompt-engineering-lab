@@ -84,11 +84,10 @@ python juiz.py calibrar --amostra 10   # o juiz julga e calcula a concordância`
                   <tr>
                     <th>id</th>
                     <th>pergunta</th>
-                    <th className="num">fidelidade · grupo</th>
-                    <th className="num">juiz</th>
-                    <th className="num">relevância · grupo</th>
-                    <th className="num">juiz</th>
-                    <th>justificativa do juiz</th>
+                    <th className="num" title="fidelidade: nota do grupo">fid. grupo</th>
+                    <th className="num" title="fidelidade: nota do juiz">fid. juiz</th>
+                    <th className="num" title="relevância: nota do grupo">rel. grupo</th>
+                    <th className="num" title="relevância: nota do juiz">rel. juiz</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -97,20 +96,28 @@ python juiz.py calibrar --amostra 10   # o juiz julga e calcula a concordância`
                     return (
                       <tr key={x.id} className={diverge ? 'linha--alerta' : undefined}>
                         <td>{x.id}</td>
-                        <td>
+                        <td className="celula-texto">
                           <details>
                             <summary>{x.pergunta}</summary>
-                            <p className="ranking__texto">{x.resposta}</p>
+                            <p className="ranking__texto">
+                              <strong>Resposta do agente:</strong> {x.resposta}
+                            </p>
+                            {x.nota_juiz?.justificativa_fidelidade && (
+                              <p className="ranking__texto">
+                                <strong>Juiz · fidelidade:</strong> {x.nota_juiz.justificativa_fidelidade}
+                              </p>
+                            )}
+                            {x.nota_juiz?.justificativa_relevancia && (
+                              <p className="ranking__texto">
+                                <strong>Juiz · relevância:</strong> {x.nota_juiz.justificativa_relevancia}
+                              </p>
+                            )}
                           </details>
                         </td>
                         <td className="num">{x.nota_grupo.fidelidade ?? '—'}</td>
                         <td className="num">{x.nota_juiz?.fidelidade ?? '—'}</td>
                         <td className="num">{x.nota_grupo.relevancia ?? '—'}</td>
                         <td className="num">{x.nota_juiz?.relevancia ?? '—'}</td>
-                        <td className="ranking__texto">
-                          {x.nota_juiz?.justificativa_fidelidade}
-                          {x.nota_juiz?.justificativa_relevancia && <> · {x.nota_juiz.justificativa_relevancia}</>}
-                        </td>
                       </tr>
                     );
                   })}
@@ -118,7 +125,7 @@ python juiz.py calibrar --amostra 10   # o juiz julga e calcula a concordância`
               </table>
               {diverge(j) && (
                 <p className="nota">
-                  Nas linhas destacadas, o juiz discorda do grupo. Leiam a justificativa e ajustem a <strong>rubrica</strong> do{' '}
+                  Nas linhas destacadas, o juiz discorda do grupo. Abram a pergunta para ler a resposta e a justificativa do juiz, e ajustem a <strong>rubrica</strong> do{' '}
                   <code>juiz_v1.md</code>; as notas do grupo não mudam para concordar com o juiz.
                 </p>
               )}

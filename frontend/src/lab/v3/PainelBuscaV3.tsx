@@ -131,8 +131,8 @@ export function PainelBuscaV3() {
                       >
                         <div className="ranking__topo">
                           <span className="ranking__pos">{i + 1}</span>
-                          <span>
-                            {t.doc} · {t.secao}
+                          <span title={`${t.doc} v${t.versao} · ${t.secao}`}>
+                            {t.doc.replace(/\.md$/, '')} · {t.secao}
                             {certo && <strong className="ok"> ✓ certo</strong>}
                             {t.status !== 'vigente' && <strong className="critico"> ! substituído</strong>}
                           </span>

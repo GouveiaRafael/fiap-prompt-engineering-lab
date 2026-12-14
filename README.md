@@ -1506,13 +1506,19 @@ backend/
 ├── avaliar_respostas.py      # + --versao, --teste, --salvar                 completo
 ├── rodar_teste.py            # + --versao v3 e --perguntas golden            completo
 ├── regressao.py              # baseline × nova, tolerâncias, código de saída TODO comparar_versoes (Lab 2 · Parte 3)
+├── lab_v3_api.py             # rotas /api/lab/v3 da página Agente v3         completo
 └── results/placar_v3.md      # modelo do placar v2 × v3                      a preencher (Lab 2 · Parte 4)
+frontend/src/lab/
+├── PaginaAgenteV3.tsx        # página "Agente v3" (seção 23.1)               completo
+├── guias_v3.ts               # o guia de cada etapa do stepper               completo
+└── v3/                       # os painéis da página                          completo
 ```
 
 Pequenas mudanças em arquivos que o grupo não editou: `config.py` e `.env.example` (`hibrido` e
 `KB_CANDIDATOS`), `metricas.py` (leitura do golden), o regex do provedor mock em `llm_client.py` (aceita
-score negativo) e um teste de `tests/test_lab_api.py` (aceita `hibrido`). Nada muda no front, nas rotas
-da API, nos prompts do agente nem na coleção do Qdrant: **não é preciso reindexar**.
+score negativo), `main.py` (rotas da página Agente v3), um teste de `tests/test_lab_api.py` (aceita
+`hibrido`) e o front (a página nova e o botão **Agente v3** no cabeçalho). Nada muda no `/api/chat`, nos
+prompts do agente nem na coleção do Qdrant: **não é preciso reindexar**.
 
 ### Preparação (antes do Lab 1)
 
@@ -1550,6 +1556,39 @@ da Parte 3, ou só `python -c "from sentence_transformers import CrossEncoder; C
 > `chunkers.gerar("structural", max_palavras=120)`. Se o grupo indexou o `quantum_kb` com outro
 > `max_palavras` (ou outra estratégia), ajuste `ESTRATEGIA` e `MAX_PALAVRAS` no topo do `kb_bm25.py`.
 > Senão, a fusão não reconhece o mesmo trecho nas duas listas e o ranking fica com duplicatas.
+
+### 23.1 Página "Agente v3" no front
+
+Abra http://localhost:5173/#/agente-v3 ou clique em **Agente v3** no cabeçalho do chat (ou da página
+Agente v2). Como a página da Aula 03, ela vem pronta: não é exercício. Em cima, as 8 etapas que o
+grupo desenvolve, cada uma com o seu guia (`?etapa=l1p2` na URL abre o guia de uma etapa). Embaixo, os
+resultados, num menu lateral agrupado em Abertura, Lab 1 e Lab 2.
+
+**Verde quer dizer que funciona.** A cada "Verificar de novo", a página testa o código do grupo:
+
+| Etapa | Fica verde quando |
+|---|---|
+| BM25 | O `tokenizar()` e o `buscar()` passam nas checagens do `python kb_bm25.py teste` |
+| Fusão RRF | O `rrf()` passa nas checagens do `python kb_hibrido.py teste` (sem duplicatas, só as posições contam) |
+| Reranker | O `reordenar()` põe o trecho que responde em 1º, não altera os candidatos e grava `score`, `score_rerank` e `score_busca` |
+| Comparar e recalibrar | A comparação v3 e a calibração do reranker foram gravadas, e o `.env` tem `KB_BACKEND=hibrido` com o `KB_LIMIAR` fora da escala do cosseno |
+| Golden set | As 21 perguntas estão preenchidas, com `revisado_por` e sem `_todo`, e o golden carrega sem erro |
+| Juiz calibrado | O prompt e as funções do juiz estão prontos e a concordância exata com o grupo é de pelo menos 0,80 nos dois critérios |
+| Regressão | O `comparar_versoes()` passa no `python regressao.py teste` e as métricas das duas versões existem (mostra LIBERADO ou BLOQUEADO) |
+| Placar v2 × v3 | O `results/placar_v3.md` tem a decisão marcada com `[x]` |
+
+| Painel | O que mostra | Quando |
+|---|---|---|
+| **Raio-X do v2** | Onde o trecho certo cai no v2 em perguntas de nome exato, gíria e conversa | Abertura |
+| **Busca** | A mesma pergunta no v2, no BM25, na híbrida (com a posição em cada lista) e com o reranker, lado a lado, com o tempo de cada uma | Lab 1 · Partes 1 a 3 |
+| **Comparação** | Hit@3, MRR e ms/pergunta das quatro buscas e a posição do trecho certo por pergunta (botão "Rodar comparação") | Lab 1 · Parte 4 |
+| **Limiar** | O score do reranker de cada pergunta numa escala que passa pelo zero, com um controle de limiar | Lab 1 · Parte 4 |
+| **Golden** | As 21 perguntas com o estado de cada uma e o gabarito | Lab 2 · Parte 1 |
+| **Juiz** | As notas do grupo e do juiz lado a lado, a concordância contra a meta e as justificativas | Lab 2 · Parte 2 |
+| **Regressão** | O veredito (LIBERADO ou BLOQUEADO), os números do placar v2 × v3 e o resultado pergunta a pergunta | Lab 2 · Partes 3 e 4 |
+
+> Como na Aula 03, **a página e o terminal disputam o Qdrant local**: com o uvicorn no ar, use os
+> botões da página (Rodar comparação, Calcular o limiar); para usar os scripts, pare o uvicorn.
 
 ---
 

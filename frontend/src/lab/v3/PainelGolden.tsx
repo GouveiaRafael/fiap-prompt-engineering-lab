@@ -59,42 +59,37 @@ export function PainelGolden() {
                   </strong>
                 </div>
               </div>
-              <div className="rolagem">
-                <table className="tabela tabela--compacta">
-                  <thead>
-                    <tr>
-                      <th>id</th>
-                      <th>estado</th>
-                      <th>armadilha</th>
-                      <th>pergunta</th>
-                      <th>evidência</th>
-                      <th>fato esperado</th>
-                      <th>fato proibido</th>
-                      <th>revisado por</th>
+              <table className="tabela tabela--compacta">
+                <thead>
+                  <tr>
+                    <th>id</th>
+                    <th>estado</th>
+                    <th>armadilha</th>
+                    <th>pergunta e gabarito</th>
+                    <th>revisado por</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {g.itens.map((i) => (
+                    <tr key={i.id}>
+                      <td>{i.id}</td>
+                      <td className={CLASSE[i.estado]}>{i.estado}</td>
+                      <td>{i.armadilha}</td>
+                      <td className="celula-texto">
+                        {i.pergunta || <span className="mudo">{i.todo.replace(/^TODO \[[^\]]+\]\s*/, '')}</span>}
+                        {i.pergunta && (
+                          <p className="ranking__texto">
+                            {i.evidencia.doc ? `${i.evidencia.doc} · ${i.evidencia.secao} · v${i.evidencia.versao}` : 'sem resposta na base → needs_human'}
+                            {i.fato_esperado.length > 0 && <> · esperado: {i.fato_esperado.join(', ')}</>}
+                            {i.fato_proibido.length > 0 && <> · proibido: {i.fato_proibido.join(', ')}</>}
+                          </p>
+                        )}
+                      </td>
+                      <td>{i.revisado_por}</td>
                     </tr>
-                  </thead>
-                  <tbody>
-                    {g.itens.map((i) => (
-                      <tr key={i.id}>
-                        <td>{i.id}</td>
-                        <td className={CLASSE[i.estado]}>{i.estado}</td>
-                        <td>{i.armadilha}</td>
-                        <td>{i.pergunta || <span className="mudo">{i.todo.replace(/^TODO \[[^\]]+\]\s*/, '')}</span>}</td>
-                        <td>
-                          {i.evidencia.doc ? (
-                            `${i.evidencia.doc} · ${i.evidencia.secao} · v${i.evidencia.versao}`
-                          ) : (
-                            <span className="mudo">{i.pergunta ? 'sem resposta na base' : ''}</span>
-                          )}
-                        </td>
-                        <td>{i.fato_esperado.join(', ')}</td>
-                        <td>{i.fato_proibido.join(', ')}</td>
-                        <td>{i.revisado_por}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                  ))}
+                </tbody>
+              </table>
             </>
           );
         }}
