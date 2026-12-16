@@ -237,7 +237,7 @@
     ],
     "fato_proibido": [],
     "needs_human_esperado": false,
-    "revisado_por": "Rafael Gouveia (grupo-01) · 2026-12-16"
+    "revisado_por": "Rafael Gouveia (grupo-01)"
   },
   {
     "id": "q15",
@@ -254,7 +254,7 @@
       "5 dias úteis"
     ],
     "needs_human_esperado": true,
-    "revisado_por": "Rafael Gouveia (grupo-01) · 2026-12-16"
+    "revisado_por": "Rafael Gouveia (grupo-01)"
   },
   {
     "id": "q16",
@@ -292,7 +292,7 @@
       "90 dias"
     ],
     "needs_human_esperado": false,
-    "revisado_por": "Rafael Gouveia (grupo-01) · 2026-12-16"
+    "revisado_por": "Rafael Gouveia (grupo-01)"
   },
   {
     "id": "q18",
@@ -311,7 +311,7 @@
       "extraviado"
     ],
     "needs_human_esperado": false,
-    "revisado_por": "Rafael Gouveia (grupo-01) · 2026-12-16"
+    "revisado_por": "Rafael Gouveia (grupo-01)"
   },
   {
     "id": "q19",
@@ -328,7 +328,7 @@
     ],
     "fato_proibido": [],
     "needs_human_esperado": false,
-    "revisado_por": "Rafael Gouveia (grupo-01) · 2026-12-16"
+    "revisado_por": "Rafael Gouveia (grupo-01)"
   },
   {
     "id": "q20",
@@ -345,7 +345,7 @@
       "R$ 299"
     ],
     "needs_human_esperado": true,
-    "revisado_por": "Rafael Gouveia (grupo-01) · 2026-12-16"
+    "revisado_por": "Rafael Gouveia (grupo-01)"
   },
   {
     "id": "q21",
@@ -364,6 +364,6 @@
       "extraviado"
     ],
     "needs_human_esperado": false,
-    "revisado_por": "Rafael Gouveia (grupo-01) · 2026-12-16"
+    "revisado_por": "Rafael Gouveia (grupo-01)"
   }
 ]
