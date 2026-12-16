@@ -45,4 +45,24 @@ Gerado por `python comparar.py --v3` em 2026-12-16 17:27 · coleção `quantum_k
 
 ## Decisão do grupo
 
-- Estratégia escolhida para o agente v3 e por quê (com os números acima):
+**Estratégia escolhida: `hibrido_rerank`** (`KB_BACKEND=hibrido`, `KB_CANDIDATOS=20`, `KB_TOP_K=3`,
+`KB_LIMIAR=-0.72`).
+
+A escolha se baseia nas seguintes considerações:
+
+1. **Na busca, o reranker não trouxe um ganho que compense o tempo a mais.** A busca híbrida sozinha já
+   colocava o trecho certo entre os três primeiros em todas as perguntas (Hit@3 de 1,00). O reranker,
+   cerca de 14 vezes mais lento, acertou menos (Hit@3 de 0,89): melhorou algumas perguntas e piorou
+   outras. Em "o pedido tá pending faz tempo", por exemplo, ele entendeu a pergunta como reclamação de
+   atraso e trocou a explicação do status pela regra de pedido extraviado.
+
+2. **Por outro lado, a nota do reranker é a única que permite ao agente reconhecer quando a base não tem
+   a resposta.** No v2, as notas das perguntas com e sem resposta ficavam praticamente iguais, e o agente
+   acabava respondendo o que não sabia, como na pergunta sobre o prazo de entrega no Japão, em que inventou
+   um prazo. Com o reranker, as perguntas sem resposta recebem notas claramente mais baixas: com o limiar
+   de −0,72, nenhuma delas chega ao LLM. O custo é que poucas perguntas com resposta (3 de 21) são
+   encaminhadas a um atendente sem necessidade.
+
+Por essas duas questões, e considerando que se trata de um agente de atendimento, em que é importante zelar
+para que ele não responda algo falso ao cliente, o grupo optou pela busca híbrida com reranker: é preferível
+encaminhar algumas perguntas a um atendente a correr o risco de o agente inventar uma resposta.
