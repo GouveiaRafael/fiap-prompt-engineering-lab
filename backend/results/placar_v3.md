@@ -71,6 +71,5 @@ seguintes considerações:
    queda maior que a tolerância de 0,02.
 3. Ele também ficou mais lento: o p95 do chat subiu de 7,3 s para 12,2 s, por causa do reranker.
 
-Então, como a regra que o grupo montou diz que nenhuma versão vai ao ar se piorar além da tolerância, o v2
-continua em produção. O próximo passo é reescrever a pergunta do cliente antes da busca (o extraclasse),
-rodar o golden de novo contra o v2 e só então propor a troca.
+Então, com base no critério da regressão, de que nenhuma versão vai ao ar se piorar além da tolerância,
+o v2 continua em produção.
