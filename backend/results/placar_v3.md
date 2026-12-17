@@ -50,7 +50,7 @@ Perguntas que pioraram, e por quê (camada que falhou: busca, reranker, prompt o
 
 | Pergunta | v2 | v3 | Camada | Por quê |
 |---|---|---|---|---|
-| q19 | certa | disse que não encontrou | reranker | A pergunta vem em tom de conversa ("fiz uma compra ontem... conversei com meu marido... consigo cancelar sem pagar nada?"). A busca híbrida trazia a política de cancelamento (faq 1.1) no top-3, mas o reranker a jogou para fora do top-10, com score abaixo do limiar, e o agente encaminhou ao atendente. Corrigir pede reescrever a consulta antes da busca. |
+| q19 | certa | disse que não encontrou | reranker | A pergunta vem em tom de conversa ("fiz uma compra ontem... conversei com meu marido... consigo cancelar sem pagar nada?"). A busca híbrida trazia a política de cancelamento (faq 1.1) em 1º lugar, mas o reranker a jogou para fora do top-10, nenhum trecho passou do limiar e o agente encaminhou ao atendente. Corrigir pede reescrever a consulta antes da busca. |
 
 ## Decisão do grupo
 
